@@ -1,0 +1,11 @@
+{
+  "facts": 6000000,
+  "training_days": 240,
+  "test_days": 60,
+  "conditional_target_mae": 2656.79,
+  "pooled_target_mae": 2897.8,
+  "conditional_breaches": 671,
+  "pooled_breaches": 596,
+  "conditional_pinball": 363.31,
+  "pooled_pinball": 379.33
+}
