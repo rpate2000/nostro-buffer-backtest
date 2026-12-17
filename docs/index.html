@@ -1,21 +1,20 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nostro: Morning Buffer</title>
-<style>
-:root{font:16px system-ui;color:#102926;background:#e1f1ea}body{margin:auto;max-width:920px;padding:20px}header{background:#123734;color:#fff;border-radius:100px 0 0 100px;padding:18px 28px 20px 52px}h1{font:clamp(1.8rem,7vw,3rem) system-ui;margin:6px 0}form{margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}label{display:grid;gap:5px}input,select,button{font:inherit;min-height:38px;border:1px solid #487b70;border-radius:5px;padding:4px 8px;color:inherit;background:white;width:100%;box-sizing:border-box}button{width:auto;cursor:pointer}section{border:2px solid #3d8272;background:#cbebdc;padding:16px;margin:16px 0;border-radius:8px}h2{margin:0 0 8px}svg{width:100%;height:auto;display:block;background:#f8fffc}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:4px;border-bottom:1px solid #9cbbb1}th:first-child,td:first-child{text-align:left}details{margin:15px 0}a{color:#123734}
-</style>
-<header><small>FORECAST CASE STUDY · SYNTHETIC DATA</small><h1>Morning Buffer</h1><p>How much prefunding would have covered the peak intraday draw?</p></header>
-<form id="f">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Morning Buffer · Treasury Workbench</title><link rel="stylesheet" href="treasury.css"></head><body><main class="wrap">
+<nav class="top" aria-label="Workbench"><span class="word"><span class="logo" aria-hidden="true">↘</span> Treasury Workbench</span><span class="tag">Synthetic backtest</span></nav>
+<header class="hero"><div><div class="kicker">01 / Liquidity decision</div><h1>Morning Buffer</h1><p>Set the next prefunding policy. Review where it would have missed peak intraday draw.</p></div><aside class="status" id="status" aria-live="polite"><span class="kicker">Decision readout</span><strong id="verdict"></strong><p id="verdict-detail"></p></aside></header>
+<section aria-label="Current scenario measures" class="topline" id="summary"></section>
+<div class="work"><div><section class="panel"><div class="band"><h2>Scenario inputs</h2><span class="micro">07 levers</span></div><form id="f" class="formgrid">
 <label>From holdout day<input name="start" type="number" value="240" min="240" max="299"></label>
 <label>First account ID<input name="low" type="number" value="0" min="0" max="99"></label>
 <label>Last account ID<input name="high" type="number" value="99" min="0" max="99"></label>
-<label>Day within business week<select name="week"><option value="-1">All</option><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option></select></label>
-<label>Forecast percentile<select name="q"><option value="0">75th</option><option value="1" selected>90th</option><option value="2">95th</option><option value="3">99th</option></select></label>
+<label class="wide">Day within business week<select name="week"><option value="-1">All</option><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option></select></label>
+<label class="wide">Forecast percentile<select name="q"><option value="0">75th</option><option value="1" selected>90th</option><option value="2">95th</option><option value="3">99th</option></select></label>
 <label>Forecast multiplier (%)<input name="mult" type="number" value="100" min="0" max="200"></label>
 <label>Extra units per account-day<input name="extra" type="number" value="0" min="0" max="30000" step="100"></label>
 </form>
-<section><h2>What changed?</h2><div id="change" aria-live="polite"></div></section>
-<button type="reset" form="f">Reset baseline</button> <button id="export">Export evidence CSV</button>
-<h2>Peak draw clock</h2><p>Each spoke is a 20-bucket interval. Spokes are scaled to the busiest interval in view. Numbers mark the starting bucket; the center shows the total shortfall count.</p>
-<svg id="clock" viewBox="0 0 480 290" role="img" aria-label="Peak draw clock; exact values follow in the table"></svg>
-<details><summary>Exact clock counts</summary><table><thead><tr><th scope="col">Buckets</th><th scope="col">Peak draws</th><th scope="col">Shortfalls</th><th scope="col">Deficit units</th></tr></thead><tbody id="bins"></tbody></table></details>
-<p>Backtest uses 6,000 holdout account-days aggregated from 6,000,000 simulated intraday postings. Units are generic and comparable only within the simulation; prefunding totals sum across days, not an amount to hold today.</p>
-<script src="data.js"></script><script src="model.js"></script><script src="ui.js"></script>
+<div class="controls-actions"><button type="reset" form="f">Reset baseline</button><button id="export" type="button">Export evidence CSV</button></div></section>
+<section class="panel change"><h2>What changed?</h2><div id="change" aria-live="polite"></div></section></div>
+<section class="panel"><div class="band"><h2>Peak draw clock</h2><span class="micro">199 last bucket</span></div><figure><svg id="clock" viewBox="0 0 480 290" role="img" aria-label="Peak draw clock; exact values follow in the table"></svg><figcaption class="hint">Each spoke shows shortfalls in a 20-bucket interval, scaled to the largest count in view.</figcaption></figure><p class="hint">Select an interval to inspect the largest deficits in the review queue.</p><div class="intervals" id="intervals" aria-label="Filter review queue by interval"></div>
+<details><summary>Exact clock counts</summary><div class="scroll"><table><thead><tr><th scope="col">Buckets</th><th scope="col">Peak draws</th><th scope="col">Shortfalls</th><th scope="col">Deficit units</th></tr></thead><tbody id="bins"></tbody></table></div></details></section>
+<section class="panel queuepane"><div class="band"><h2>Review queue</h2><span class="micro">Top six deficits</span></div><p id="queue-note" class="queue-callout" aria-live="polite"></p><button id="all" type="button">Show all intervals</button><ol id="queue" class="queue"></ol><p class="hint">Amounts use generic synthetic units. This is a backtest, not a balance or funding instruction.</p></section></div>
+<footer class="foot hint"><p>Evidence: 6,000 account-day combinations from 6,000,000 simulated intraday postings. Prefunding sums over multiple account-days, not a recommended balance for today.</p><a href="https://github.com/rpate2000/nostro-buffer-backtest">Open model and source →</a></footer>
+<script src="data.js"></script><script src="model.js"></script><script src="ui.js"></script></main></body></html>
