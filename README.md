@@ -44,6 +44,6 @@ This is a synthetic portfolio experiment, not an operational model or a claim ab
 
 ## Dashboard redesign
 
-The policy table compares the current simulation with a fixed 90th-percentile reference on identical account-days, distinguishing changed funding assumptions from a changed sample.
+An analytical atlas puts the clock and coverage evidence first. Select an interval on the SVG or by keyboard using the adjacent controls; use the scenario rail to compare like-for-like funding coverage.
 
-[Open the updated dashboard](https://rydham-ops-dec18.vercel.app/nostro-buffer-backtest/) · [Design notes](docs/design-notes.md)
+[Open the redesigned dashboard](https://rydham-ops-dec18.vercel.app/nostro-buffer-backtest/) · [Design notes](docs/design-notes.md)

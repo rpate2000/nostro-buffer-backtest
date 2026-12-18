@@ -1,7 +1,7 @@
 # Dashboard design notes
 
-This project-specific redesign uses the Square design direction from the [GetDesign catalog](https://getdesign.md/) as a reference. Vendor specification text is not redistributed here. Production styles are implemented in the dashboard CSS.
+Design direction: **ClickHouse**, using the verified [GetDesign catalog](https://getdesign.md/) reference and project-specific adaptations. Vendor specification text is not redistributed in this repository.
 
-The policy table compares the current simulation with a fixed 90th-percentile reference on identical account-days, distinguishing changed funding assumptions from a changed sample.
+An analytical atlas puts the clock and coverage evidence first. Select an interval on the SVG or by keyboard using the adjacent controls; use the scenario rail to compare like-for-like funding coverage.
 
-The original analysis and synthetic data remain the source of truth. No added animation framework or runtime dependency is needed for this release.
+Research assumptions, source model and synthetic inputs are unchanged.

@@ -16,6 +16,7 @@ select('#intervals').innerHTML=Array.from({length:10},(_,i)=>'<button type="butt
 select('#intervals').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;active=active===i?null:i;refreshQueue()});
 select('#all').addEventListener('click',()=>{active=null;refreshQueue()});
 
+if(clock.addEventListener) clock.addEventListener('click',e=>{const p=e.target.closest('[data-spoke]');if(!p)return; const i=Number(p.dataset.spoke);active=active===i?null:i;refreshQueue()});
 const stats=[['n','Account-days',''],['breaches','Shortfall days',''],['reserve','Prefunding',' units'],['short','Uncovered draw',' units']];
 function config(){return Object.fromEntries(Object.entries(initial).map(([k,v])=>{const el=f.elements[k];const x=+el.value;return [k,el.value!==''&&el.validity.valid?x:v]}))}
 function render(key='Baseline',kind='Same policy and scope'){
@@ -28,7 +29,7 @@ function render(key='Baseline',kind='Same policy and scope'){
  let sw='';
  now.bins.forEach((b,i)=>{const a=i*Math.PI/5-Math.PI/2, p=r=>[240+r*Math.cos(a),145+r*Math.sin(a)];
  const base=p(29), tip=p(36+160*b.breaches/Math.max(...now.bins.map(b=>b.breaches),1)*.5), lab=p(116);
- sw+='<path d="M'+base.join(' ')+' L'+tip.join(' ')+'" stroke="var(--primary)" stroke-width="13" stroke-linecap="round"/><text x="'+lab[0]+'" y="'+lab[1]+'" dominant-baseline="central" text-anchor="middle">'+(20*i)+'</text>';
+ sw+='<path data-spoke="'+i+'" d="M'+base.join(' ')+' L'+tip.join(' ')+'" stroke="var(--primary)" stroke-width="13" stroke-linecap="round"/><text x="'+lab[0]+'" y="'+lab[1]+'" dominant-baseline="central" text-anchor="middle">'+(20*i)+'</text>';
  });
  clock.innerHTML='<circle cx="240" cy="145" r="105" fill="var(--chart-paper)" stroke="var(--border)"/>'+sw+'<text x="240" y="149" text-anchor="middle">'+now.breaches+'</text>';
  bins.innerHTML=now.bins.map((b,i)=>'<tr><th scope="row">'+(20*i)+'–'+(20*i+19)+'</th><td>'+fmt(b.n)+'</td><td>'+fmt(b.breaches)+'</td><td>'+fmt(b.short)+'</td></tr>').join('');
