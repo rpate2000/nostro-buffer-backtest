@@ -18,7 +18,7 @@ select('#all').addEventListener('click',()=>{active=null;refreshQueue()});
 
 const stats=[['n','Account-days',''],['breaches','Shortfall days',''],['reserve','Prefunding',' units'],['short','Uncovered draw',' units']];
 function config(){return Object.fromEntries(Object.entries(initial).map(([k,v])=>{const el=f.elements[k];const x=+el.value;return [k,el.value!==''&&el.validity.valid?x:v]}))}
-function render(key='Baseline',kind='Same filed inputs'){
+function render(key='Baseline',kind='Same policy and scope'){
  const s=config(),now=review(window.observations,s);
  const el=f.elements[key], label=el?.parentElement.firstChild.textContent.trim()||key;
  const show=(val)=>el?.tagName==='SELECT'?Array.from(el.options).find(x=>x.value==val)?.text:fmt(val);
@@ -28,15 +28,19 @@ function render(key='Baseline',kind='Same filed inputs'){
  let sw='';
  now.bins.forEach((b,i)=>{const a=i*Math.PI/5-Math.PI/2, p=r=>[240+r*Math.cos(a),145+r*Math.sin(a)];
  const base=p(29), tip=p(36+160*b.breaches/Math.max(...now.bins.map(b=>b.breaches),1)*.5), lab=p(116);
- sw+='<path d="M'+base.join(' ')+' L'+tip.join(' ')+'" stroke="#8fe4c1" stroke-width="13" stroke-linecap="round"/><text x="'+lab[0]+'" y="'+lab[1]+'" dominant-baseline="central" text-anchor="middle">'+(20*i)+'</text>';
+ sw+='<path d="M'+base.join(' ')+' L'+tip.join(' ')+'" stroke="var(--primary)" stroke-width="13" stroke-linecap="round"/><text x="'+lab[0]+'" y="'+lab[1]+'" dominant-baseline="central" text-anchor="middle">'+(20*i)+'</text>';
  });
- clock.innerHTML='<circle cx="240" cy="145" r="105" fill="#113331" stroke="#426969"/>'+sw+'<text x="240" y="149" text-anchor="middle">'+now.breaches+'</text>';
+ clock.innerHTML='<circle cx="240" cy="145" r="105" fill="var(--chart-paper)" stroke="var(--border)"/>'+sw+'<text x="240" y="149" text-anchor="middle">'+now.breaches+'</text>';
  bins.innerHTML=now.bins.map((b,i)=>'<tr><th scope="row">'+(20*i)+'–'+(20*i+19)+'</th><td>'+fmt(b.n)+'</td><td>'+fmt(b.breaches)+'</td><td>'+fmt(b.short)+'</td></tr>').join('');
  const view=select('#status');
  view.dataset.level=now.breaches?'risk':'clear';
  select('#verdict').textContent=!now.n?'No comparable account-days':now.breaches?'Review '+fmt(now.breaches)+' observed shortfalls':'No shortfalls in selected scope';
  select('#verdict-detail').textContent=now.n?fmt(now.short)+' uncovered units · '+fmt(now.n)+' holdout account-days.':'Change the account or day scope to see evidence.';
  select('#summary').innerHTML=stats.map(([k,label,u])=>'<article><span class="kicker">'+label+'</span><b>'+(now.n?fmt(now[k]):'—')+'</b><small>'+(u?'synthetic units':'scoped count')+'</small></article>').join('');
+ const base=review(window.observations,{...s,q:1,mult:100,extra:0});
+ const cmp=select('#compare');
+ const cover=x=>((x.n-x.breaches)/x.n*100).toFixed(1)+'%';
+ cmp.innerHTML=now.n?'<div class="scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">90th baseline</th><th scope="col">Current</th></tr></thead><tbody><tr><th scope="row">Coverage</th><td>'+cover(base)+'</td><td>'+cover(now)+'</td></tr><tr><th scope="row">Shortfall days</th><td>'+fmt(base.breaches)+'</td><td>'+fmt(now.breaches)+'</td></tr><tr><th scope="row">Prefunding units</th><td>'+fmt(base.reserve)+'</td><td>'+fmt(now.reserve)+'</td></tr><tr><th scope="row">Uncovered units</th><td>'+fmt(base.short)+'</td><td>'+fmt(now.short)+'</td></tr></tbody></table></div>':'<p>No comparable account-days in the current scope.</p>';
  prev=now;prior=s;refreshQueue();
 }
 f.addEventListener('input',e=>render(e.target.name,['q','mult','extra'].includes(e.target.name)?'Scenario policy':'Scope change'));

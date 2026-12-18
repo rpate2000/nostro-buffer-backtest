@@ -41,3 +41,9 @@ The default policy prefunds **36,456,552 units summed over account-days**; **732
 ## Limits
 
 This is a synthetic portfolio experiment, not an operational model or a claim about employer data. It assumes no starting balance beyond the proposed prefunding, no intraday replenishment or transfers across accounts, no calendars beyond recurring weekdays, and no actionable credit-line or currency conversion model. Expected quantile coverage need not equal realized holdout coverage. Conditional estimates use fewer training points per account; the 99th percentile is especially sensitive to individual days.
+
+## Dashboard redesign
+
+The policy table compares the current simulation with a fixed 90th-percentile reference on identical account-days, distinguishing changed funding assumptions from a changed sample.
+
+[Open the updated dashboard](https://rydham-ops-dec18.vercel.app/nostro-buffer-backtest/) · [Design notes](docs/design-notes.md)
